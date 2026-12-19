@@ -138,6 +138,10 @@ Open the local URL shown in the terminal. Choose a development example or upload
 
 The notebook and the application share the detector in `offside_pipeline.py`. On the 301 development photographs, the player detector achieved 80.9% F1 at IoU ≥ 0.30, and matched outfield team accuracy was 94.6%. The integrated automatic pipeline produced one non-uncertain result. The accuracy of that result is unverified, and the final test set is still reserved for held-out evaluation after manual annotation.
 
+### Streamlit Community Cloud
+
+The app can use the repository `mina297/Offside-detection-Project`, branch `main`, and entrypoint `streamlit_app.py`. Select Python 3.14 in Advanced settings to match the development environment. The requirements file installs headless OpenCV on Linux and desktop OpenCV on other systems. The hosted app accepts user-uploaded photographs without requiring the local dataset. The development examples remain local because the broadcast dataset licence restricts redistribution.
+
 ## Tools
 
 | Tool | Purpose |
