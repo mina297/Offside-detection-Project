@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offside Detection</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <header>
+        <h1>Offside Detection</h1>
+        <p>Automatic video-based football offside detection using classical image processing.</p>
+        <p class="subtitle">Image Processing · Fall 2026 · Project 94 · Team 55 · MIU</p>
+    </header>
+
+    <main>
+        <section class="card">
+            <h2>Upload a football video</h2>
+            <form id="upload-form">
+                <input type="file" id="video-input" name="video" accept=".mp4,.avi,.mov,.mkv,.webm,.h264" required>
+                <button type="submit" id="analyze-button">Analyze</button>
+            </form>
+            <p id="status"></p>
+        </section>
+
+        <section class="card" id="results" hidden>
+            <h2>Results</h2>
+            <table>
+                <tr><th>Resolution</th><td id="result-resolution"></td></tr>
+                <tr><th>Frame rate</th><td id="result-fps"></td></tr>
+                <tr><th>Frames</th><td id="result-frames"></td></tr>
+                <tr><th>Duration</th><td id="result-duration"></td></tr>
+                <tr><th>Decision</th><td id="result-decision"></td></tr>
+            </table>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

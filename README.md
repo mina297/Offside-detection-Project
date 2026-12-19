@@ -96,32 +96,52 @@ Initial experiments should use controlled camera angles and selected frames. Arb
 
 No dataset has been finalized, and no training or evaluation results are available yet.
 
-## Planned Repository Structure
+## Repository Structure
 
 ```text
-Offside-Detection/
-├── README.md
-├── requirements.txt
-├── .gitignore
+Offside-detection-Project/
+├── Offside_Detection.ipynb   # Main notebook: full pipeline organised by CRISP-DM phase
+├── app.py                    # Flask web app (upload a video, get the results)
+├── templates/
+│   └── index.html            # Web page
+├── static/
+│   ├── styles.css
+│   ├── script.js
+│   └── images/               # Images used by the web page and README
 ├── data/
-│   ├── raw/
-│   └── processed/
-├── notebooks/
-│   ├── 01_data_understanding.ipynb
-│   ├── 02_data_preparation.ipynb
-│   └── 03_modeling_evaluation.ipynb
-├── src/
-│   ├── preprocessing.py
-│   ├── segmentation.py
-│   ├── feature_extraction.py
-│   └── offside_detection.py
-├── tests/
-├── results/
-└── docs/
-    └── business_understanding.md
+│   ├── README.md             # Dataset description, source and split rules
+│   ├── prepare_dataset.py    # Downloads the dataset and builds the train/test split
+│   ├── annotations/
+│   │   ├── split.csv         # Split and similarity group of every image
+│   │   └── ground_truth.csv  # Manual offside ground truth (evaluation only)
+│   ├── train/                # 301 development images (not in Git)
+│   ├── test/                 # 129 held-out test images (not in Git)
+│   ├── videos/               # Earlier video clips (not in Git)
+│   └── video_sources.csv     # Sources and licences of the video clips
+├── Documents/                # Course documents, report and presentation
+├── requirements.txt
+└── README.md
 ```
 
-The structure above is a suggested target, not a claim that these files already exist. It may be simplified as implementation progresses. Large or restricted datasets should not be committed to GitHub; document their source, license and acquisition instructions instead.
+Images and videos are not committed to GitHub because their licences do not allow redistribution. Rebuild the image dataset with `python data/prepare_dataset.py`.
+
+## Setup Instructions
+
+From the project root:
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+Run the web app and open <http://localhost:3000>:
+
+```bash
+python app.py
+```
+
+Open `Offside_Detection.ipynb` in VS Code or Jupyter to follow the pipeline step by step.
 
 ## Planned Tools
 

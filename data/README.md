@@ -1,38 +1,84 @@
 # Data
 
+The project works on **photos**: each photo shows the moment a teammate plays the ball,
+and the system decides whether an attacker is in a potential offside position.
+
 ## Folders
 
-| Folder | Purpose |
+| Path | Purpose |
 | --- | --- |
-| `train/` | **Development set.** Used to design the pipeline and tune thresholds (HSV ranges, area limits, distances). No neural network is trained; "training" here means choosing and calibrating classical parameters. |
-| `test/` | **Held-out test set.** Never used to tune parameters. Used only for the final evaluation. |
-| `annotations/ground_truth.csv` | Manual ground truth for evaluation only. The detection pipeline must never read this file. |
-| `sources.csv` | Origin, licence, technical properties and suitability notes for every clip. |
+| `train/` | **Development set** (301 images). Used to design the pipeline and choose thresholds (HSV ranges, area limits, etc.). No neural network is trained. |
+| `test/` | **Held-out test set** (129 images). Never used to tune parameters; used only for the final evaluation. |
+| `annotations/player_keypoints.json` | Player annotations from the original dataset (see below). Evaluation only. |
+| `annotations/split.csv` | Which split each image belongs to, and its similarity group. |
+| `annotations/ground_truth.csv` | Offside ground truth, filled in manually (see below). Evaluation only. |
+| `prepare_dataset.py` | Rebuilds `train/`, `test/` and the annotation files from the original download. |
+| `raw/` | Downloaded zip and extracted original files. |
+| `videos/` + `video_sources.csv` | Earlier video clips. No longer the main dataset; kept as an extra source of photos. |
 
-Videos are **not committed to Git** (see `.gitignore`), because the licences do not allow
-redistributing the raw files. Download them again from the links in `sources.csv`.
+Images and videos are **not committed to Git** (see `.gitignore`). To rebuild the image dataset:
 
-## Sources and licences
+```bash
+python data/prepare_dataset.py
+```
 
-- **Mixkit** (mixkit.co): Stock Video Free License and Stock Video Restricted License.
-  The Restricted License allows personal, non-commercial use only. This academic project is non-commercial.
-- **Wikimedia Commons**: CC BY 3.0. Attribution is required:
-  "Empatan Ciego de Ávila y Granma a un gol en Nacional de Fútbol Primera Categoría", Wikimedia Commons.
+The detection pipeline must never read anything in `annotations/`: those files are used only to measure results.
 
-## Split rules
+## Source
 
-- Clips are split by source video, so frames from one video never appear in both sets.
-- Known leakage risk: `train_03` and `test_03` come from the same filming session (same team colours).
-- Mixkit #35934 was excluded because it is the same footage as `test_01` with a different colour grade.
+**Offside detection dataset**: Panse, N. and Mahabaleshwarkar, A., "A Dataset & Methodology for
+Computer Vision based Offside Detection in Soccer", ACM MMSports 2020.
+Repository: <https://github.com/Neerajj9/Computer-Vision-based-Offside-Detection-in-Soccer>
+(dataset linked from its README). The images are frames from professional broadcasts and are used
+here for non-commercial academic research only.
 
-## Clips reviewed and rejected
+- 482 broadcast images (1920x1080, 2560x1440 or 1920x1012), elevated side views of attacks near goal.
+- 452 images are annotated; 30 are marked "Skip" and are not used.
+- For every player: 9 keypoints, grouped as `Team1`, `Team2` or `GK` (goalkeeper).
+  Referees are not annotated. Keypoint order (checked visually):
 
-| Source | Reason |
+  | Index | Body part |
+  | --- | --- |
+  | 0 | head |
+  | 1, 8 | shoulders |
+  | 2, 7 | hips |
+  | 3, 6 | knees |
+  | 4, 5 | feet |
+
+  The feet (4 and 5) give each player's position on the ground, which is what the offside check needs.
+- **Not included**: which team is attacking, the ball position, and offside/onside labels.
+  These are added manually in `annotations/ground_truth.csv`.
+
+## How the split was made (`prepare_dataset.py`)
+
+1. Keep the 452 annotated images.
+2. Remove 22 exact duplicates (the original dataset contains the same image under two IDs).
+3. Group near-duplicate images: frames from the same match and camera view, often one second apart.
+   Similarity = mean absolute difference between 64x36 grayscale thumbnails; a pair below 10 is the
+   same group (threshold chosen by inspecting pairs at different distances).
+4. Split whole groups 70/30 with random seed 42, so near-duplicate frames never appear in both sets.
+   The closest train/test pair has distance 10.1.
+
+Result: 430 images in 287 groups. Train has 301 images (1,830 Team1 + 1,988 Team2 players, 266 goalkeepers);
+test has 129 images (770 Team1 + 827 Team2 players, 118 goalkeepers).
+
+Known limitation: different groups can still come from the same match (same kits and stadium).
+
+## Ground truth to annotate (`annotations/ground_truth.csv`)
+
+| Column | Meaning |
 | --- | --- |
-| Mixkit #43480, #43482, #43483, #43485, #43496, #43498, #42525, #42536, #4576 | Handheld ground-level close-ups; not enough of the pitch or players visible |
-| Wikimedia "University v Caloundra 2014-07-19" | Rugby, not football |
-| Wikimedia "Euskal selekzioa - Venezuela partidua, 2026" | Phone video of the crowd before the match |
-| Wikimedia Galicia vs Brittany clips | Gaelic football, low resolution (384x288) |
-| SoccerChat / SoccerNet | Video access requires the SoccerNet NDA; broadcast cameras with cuts |
-| SoccerTrack v2 | Suitable, but needs a Hugging Face login and acceptance of the access terms by the user; not downloaded |
-| Pexels / Pixabay | Block automated downloads (HTTP 403) |
+| `image_id` | File name, e.g. `305.jpg` |
+| `split` | `train` or `test` |
+| `attacking_team` | `Team1` or `Team2` (as in `player_keypoints.json`) |
+| `attacking_direction` | `left` or `right`: side of the image where the attacked goal is |
+| `ball_x`, `ball_y` | Ball position in pixels (empty if not visible) |
+| `expected_result` | `Potential Offside`, `Onside` or `Uncertain` |
+| `offside_players` | Indexes of offside attackers in the `attacking_team` list, separated by `;` |
+| `notes` | Anything unusual (occlusion, ball not visible, etc.) |
+
+## Earlier video clips (`videos/`)
+
+20 short clips (Alfheim dataset, Mixkit, Wikimedia Commons) collected before the project moved to photos.
+Sources, licences and download links are in `video_sources.csv`. They can be used to extract extra
+photos from a different camera setup (fixed wide stadium camera).
