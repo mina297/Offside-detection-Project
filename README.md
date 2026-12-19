@@ -101,13 +101,6 @@ No dataset has been finalized, and no training or evaluation results are availab
 ```text
 Offside-detection-Project/
 ├── Offside_Detection.ipynb   # Main notebook: full pipeline organised by CRISP-DM phase
-├── app.py                    # Flask web app (upload a video, get the results)
-├── templates/
-│   └── index.html            # Web page
-├── static/
-│   ├── styles.css
-│   ├── script.js
-│   └── images/               # Images used by the web page and README
 ├── data/
 │   ├── README.md             # Dataset description, source and split rules
 │   ├── prepare_dataset.py    # Downloads the dataset and builds the train/test split
@@ -133,12 +126,6 @@ From the project root:
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
-```
-
-Run the web app and open <http://localhost:3000>:
-
-```bash
-python app.py
 ```
 
 Open `Offside_Detection.ipynb` in VS Code or Jupyter to follow the pipeline step by step.
