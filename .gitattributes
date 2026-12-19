@@ -1,0 +1,2 @@
+# Preserve PDF byte offsets when Windows Git converts line endings.
+*.pdf binary

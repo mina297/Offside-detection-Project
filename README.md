@@ -2,10 +2,10 @@
 
 **Image Processing Course · Fall 2026 · Project 94 · Team 55**
 
-![Status](https://img.shields.io/badge/Status-In%20Planning-yellow)
+![Status](https://img.shields.io/badge/Status-Prototype-green)
 ![Methodology](https://img.shields.io/badge/Methodology-CRISP--DM-blue)
 ![Approach](https://img.shields.io/badge/Approach-Classical%20Image%20Processing-green)
-![Python](https://img.shields.io/badge/Python-Planned-3776AB?logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white)
 
 ## Overview
 
@@ -15,14 +15,14 @@ The project is designed to apply relevant concepts from the Image Processing cou
 
 ## Project Objectives
 
-- Analyze football images or selected video frames at the moment a teammate plays the ball.
+- Analyze football photographs assumed to show the moment a teammate plays the ball.
 - Detect relevant players and distinguish between the attacking and defending teams.
 - Locate the ball and estimate relevant player positions.
 - Determine and visualize an approximate offside reference line.
 - Identify potential offside positions and report uncertain cases.
 - Evaluate the solution against annotated examples and document its limitations.
 
-An offside position is not necessarily an offside offence. The initial prototype will focus on positional analysis, rather than judging subsequent involvement in active play.
+The prototype estimates potential offside positions. Judging active involvement and verifying the exact instant of the pass require additional evidence.
 
 ## Project Methodology
 
@@ -41,14 +41,14 @@ flowchart TD
 
 | Phase | Main activities | Status |
 | --- | --- | --- |
-| 1. Business Understanding | Define the problem, objectives, requirements, scope, constraints and success criteria. | 🟡 In progress |
-| 2. Data Understanding | Research datasets, inspect images and annotations, assess suitability. | 🟡 Preliminary research only |
-| 3. Data Preparation | Select, label, preprocess and split data as needed. | ⚪ Pending |
-| 4. Modeling | Implement approved image processing, classical ML and offside position logic. | ⚪ Pending |
-| 5. Evaluation | Test individual stages, evaluate predictions and analyze errors. | ⚪ Pending |
-| 6. Deployment | Deliver a runnable prototype, documentation and presentation. | ⚪ Pending |
+| 1. Business Understanding | Define the problem, objectives, requirements, scope, constraints and success criteria. | Completed |
+| 2. Data Understanding | Research datasets, inspect images and annotations, assess suitability. | Completed |
+| 3. Data Preparation | Select, deduplicate and split data. | Completed; manual offside labels pending |
+| 4. Modeling | Implement classical image processing, clustering and offside position logic. | Implemented |
+| 5. Evaluation | Test individual stages, evaluate predictions and analyze errors. | Development diagnostics completed; held-out evaluation pending |
+| 6. Deployment | Deliver a runnable local prototype, documentation and presentation. | Streamlit demo implemented |
 
-## Proposed Technical Approach
+## Technical Approach
 
 ```mermaid
 flowchart TD
@@ -62,21 +62,20 @@ flowchart TD
     H --> I[Annotated result]
 ```
 
-This is a provisional pipeline. Its individual methods will be selected after inspecting the dataset and confirming that they are covered by the course or otherwise permitted by the instructor.
+The implementation uses an adaptive HSV grass mask, morphological processing, connected components, HSV jersey histograms, K-means clustering, ball shape filtering, Hough lines and projective geometry. The offside rule returns an uncertain result when required evidence is unresolved.
 
 ## Curriculum Alignment
 
-| Course topic | Planned role |
+| Course topic | Role |
 | --- | --- |
-| Image acquisition | Obtain input images or selected frames. |
+| Image acquisition | Load match photographs. |
 | Image enhancement | Apply only if brightness or contrast problems justify it. |
 | Image restoration | Apply only if identifiable degradation requires it. |
-| Region-based segmentation | Investigate thresholding or region growing to isolate relevant regions. |
-| Boundary-based segmentation | Investigate line or edge detection if needed. |
+| Region-based segmentation | HSV thresholding and 8-connected components. |
+| Boundary-based segmentation | Canny and probabilistic Hough line detection. |
 | Image description | Extract useful descriptors such as area, perimeter and compactness. |
 | Object recognition | Assign meaningful labels using permitted features and classical ML. |
-| Color processing | Consider for team identification; verify specific methods against course materials. |
-| Image compression | Not planned; unrelated to the core detection objective. |
+| Color processing | Grass hue estimation and jersey histograms. |
 
 ### Academic constraints
 
@@ -86,21 +85,18 @@ This is a provisional pipeline. Its individual methods will be selected after in
 - Do not add advanced algorithms or unnecessary dependencies without instructor approval.
 - Keep all technical decisions understandable and reproducible.
 
-The exact classifier, color-processing methods and position-estimation approach are not finalized.
-
 ## Dataset
 
-Dataset selection is currently pending. Candidate data should contain clear football scenes with distinguishable team uniforms, visible players and ball, relevant pitch markings, and reliable annotations or manually verified labels.
-
-Initial experiments should use controlled camera angles and selected frames. Arbitrary broadcast views, occlusion and perspective distortion may require techniques beyond the approved curriculum; such cases should be treated as limitations rather than silently producing unreliable decisions.
-
-No dataset has been finalized, and no training or evaluation results are available yet.
+The Panse and Mahabaleshwarkar football offside dataset contains 430 retained broadcast photographs after skipped images and exact duplicates are removed. The group-based split contains 301 development photos and 129 held-out test photos. Player keypoints are available for evaluation. Ball, attacking direction, and offside ground-truth labels require manual annotation. See [data/README.md](data/README.md).
 
 ## Repository Structure
 
 ```text
 Offside-detection-Project/
 ├── Offside_Detection.ipynb   # Main notebook: full pipeline organised by CRISP-DM phase
+├── offside_pipeline.py       # Shared classical image-processing algorithms
+├── streamlit_app.py          # Interactive image upload and calibration demo
+├── .streamlit/config.toml    # Local application theme
 ├── data/
 │   ├── README.md             # Dataset description, source and split rules
 │   ├── prepare_dataset.py    # Downloads the dataset and builds the train/test split
@@ -130,7 +126,19 @@ pip install -r requirements.txt
 
 Open `Offside_Detection.ipynb` in VS Code or Jupyter to follow the pipeline step by step.
 
-## Planned Tools
+### Streamlit demonstration
+
+Run the local application from the project folder:
+
+```bash
+python -m streamlit run streamlit_app.py
+```
+
+Open the local URL shown in the terminal. Choose a development example or upload a football photograph. The Results, Processing stages, Calibration, and Technical details tabs display the estimated offside decision and supporting image processing outputs. In Manual calibration mode, select the attacking team and direction, then click the ball ground point, goalkeeper feet and two goal-parallel lines when those estimates are unresolved. The example calibration from notebook section 4.8 can be loaded for `191.jpg`.
+
+The notebook and the application share the detector in `offside_pipeline.py`. On the 301 development photographs, the player detector achieved 80.9% F1 at IoU ≥ 0.30, and matched outfield team accuracy was 94.6%. The integrated automatic pipeline produced one non-uncertain result. The accuracy of that result is unverified, and the final test set is still reserved for held-out evaluation after manual annotation.
+
+## Tools
 
 | Tool | Purpose |
 | --- | --- |
@@ -138,15 +146,14 @@ Open `Offside_Detection.ipynb` in VS Code or Jupyter to follow the pipeline step
 | NumPy | Image arrays and numerical operations |
 | OpenCV | Approved image processing operations and visualization |
 | Matplotlib | Visual inspection and result presentation |
-| Jupyter Notebook | Experiments and documentation, if useful |
-
-A classical ML library will be selected only after the permitted classifier is confirmed. Installation and execution instructions will be added once a runnable implementation exists.
+| Jupyter Notebook | Experiments and documentation |
+| Streamlit | Local interactive demonstration |
 
 ## Evaluation Plan
 
 The project will evaluate player and ball detection, team classification, and final offside position predictions against reference annotations. Testing should include onside, offside, near-level and uncertain situations, as well as relevant variations in image quality.
 
-Metrics and acceptance thresholds will be finalized during Business Understanding and Data Understanding. Actual results will be reported after testing on held-out data; no performance claims are made at this stage.
+Development measurements are documented in the notebook. The held-out test set remains reserved for final evaluation after manual annotation.
 
 ## Project Information
 
@@ -165,7 +172,7 @@ Metrics and acceptance thresholds will be finalized during Business Understandin
 
 - Course project specification, *Image Processing Projects*, Fall 2026 (pages 1 and 44).
 - Course lectures on image acquisition, enhancement, restoration, segmentation, representation and description.
-- Dataset sources and technical references will be added once selected and verified.
+- Panse and Mahabaleshwarkar, *A Dataset & Methodology for Computer Vision based Offside Detection in Soccer*, ACM MMSports 2020. [Dataset repository](https://github.com/Neerajj9/Computer-Vision-based-Offside-Detection-in-Soccer).
 
 ---
 
