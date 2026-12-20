@@ -681,7 +681,7 @@ MIN_DEFENDERS = 2
 HALFWAY_MAX_ANGLE_ERROR = 8
 
 
-PASSER_MAX_DISTANCE = 0.75     # ball-to-foot distance, in player box heights
+PASSER_MAX_DISTANCE = 1.0      # ball-to-foot distance, in player box heights (a dribbler pushes the ball about one stride ahead)
 
 
 def find_passer(attackers, ball):

@@ -118,7 +118,7 @@ It shows why the evidence checks exist, and why coverage must be reported togeth
 
 ### Q19. Why is the player who plays the ball excluded?
 
-Law 11 is judged at the moment a teammate plays the ball. The passer is the one playing it, so he cannot be in an offside position relative to his own pass. He also stands at the ball, which is often the reference, so including him would always land inside the tolerance band. The attacker whose feet are nearest the ball (within 0.75 of his box height) is treated as the passer.
+Law 11 is judged at the moment a teammate plays the ball. The passer is the one playing it, so he cannot be in an offside position relative to his own pass. He also stands at the ball, which is often the reference, so including him would always land inside the tolerance band. The attacker whose feet are nearest the ball (within one box height, since a dribbler pushes the ball about one stride ahead) is treated as the passer.
 
 ### Q20. Why not use deep learning (YOLO, pose estimation)?
 
