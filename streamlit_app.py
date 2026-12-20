@@ -19,6 +19,30 @@ EXAMPLES = {
     "Barcelona vs Real Madrid (381.jpg)": "381.jpg",
     "Liverpool vs Chelsea (298.jpg)": "298.jpg",
 }
+# Demo cases bundled in assets/demo so they also work on the hosted app.
+# Manual values are disclosed inputs (clicked on the photo), exactly like the Calibration tab.
+DEMO_CASES = {
+    "Onside · Everton vs Liverpool (191.jpg)": {
+        "file": "191.jpg", "mode": "Manual calibration", "attacking_team": "Team B", "direction": "Right",
+        "half": "Confirmed opponents' half",
+        "calibration": {"ball": [(819, 343)], "goalkeeper": [(1480, 453)],
+                        "line1": [(777, 230), (1787, 455)], "line2": [(398, 407), (1919, 945)]},
+        "note": "Manual inputs: team, direction, ball, goalkeeper and two goal-parallel lines. "
+                "The ball sets the offside line; the passer is skipped; the other Everton attacker is behind the line.",
+    },
+    "Uncertain · Liverpool vs Palace, automatic (164.jpg)": {
+        "file": "164.jpg", "mode": "Automatic",
+        "note": "No manual inputs. The goalkeeper blends into the net and Liverpool pushes high, "
+                "so the goalkeeper and the attacking team cannot be confirmed: the system refuses to guess.",
+    },
+    "Onside · Liverpool vs Palace, calibrated (164.jpg)": {
+        "file": "164.jpg", "mode": "Manual calibration", "attacking_team": "Team B", "direction": "Automatic",
+        "half": "Infer from goal area", "calibration": {"goalkeeper": [(1674, 432)]},
+        "note": "Manual inputs: attacking team and goalkeeper only. The ball is the offside line; Salah (with the ball) "
+                "is the passer; every other Liverpool player is behind the ball.",
+    },
+}
+
 CALIBRATION_TARGETS = {
     "Ball ground position": ("ball", 1, (255, 215, 0)),
     "Goalkeeper feet": ("goalkeeper", 1, (35, 230, 105)),
@@ -384,11 +408,21 @@ with st.sidebar:
     available = {label: PROJECT_DIR / "data" / "train" / filename
                  for label, filename in EXAMPLES.items()
                  if (PROJECT_DIR / "data" / "train" / filename).is_file()}
-    sources = ["Development example", "Upload photo"] if available else ["Upload photo"]
+    sources = ["Demo cases"] + (["Development example"] if available else []) + ["Upload photo"]
     source = st.radio("Image source", sources)
     example_path = None
     contents = None
-    if source == "Development example":
+    demo = None
+    if source == "Demo cases":
+        demo_label = st.selectbox("Choose a demo case", list(DEMO_CASES))
+        demo = DEMO_CASES[demo_label]
+        example_path = PROJECT_DIR / "assets" / "demo" / demo["file"]
+        contents = example_path.read_bytes()
+        image_name = example_path.name
+        if st.session_state.get("demo_choice") != demo_label:      # apply the case's mode once, when chosen
+            st.session_state.analysis_mode = demo["mode"]
+        st.caption(demo["note"])
+    elif source == "Development example":
         label = st.selectbox("Choose match", list(available))
         example_path = available[label]
         contents = example_path.read_bytes()
@@ -417,6 +451,15 @@ if image is None or min(image.shape[:2]) < 32:
 
 photo_id = hashlib.sha256(contents).hexdigest()[:16]
 initialize_calibration(photo_id)
+if demo is not None and st.session_state.get("demo_choice") != demo_label:
+    st.session_state.demo_choice = demo_label
+    st.session_state.calibration = dict(demo.get("calibration", {}))
+    st.session_state.attacking_team = demo.get("attacking_team", "Automatic")
+    st.session_state.direction = demo.get("direction", "Automatic")
+    st.session_state.half = demo.get("half", "Infer from goal area")
+    st.session_state.calibration_generation = st.session_state.get("calibration_generation", 0) + 1
+elif demo is None:
+    st.session_state.demo_choice = None
 
 with st.sidebar:
     if mode == "Manual calibration":
@@ -496,10 +539,10 @@ with details:
     a, b, c = st.columns(3)
     a.metric("Player F1", "80.9%", help="Development set, IoU ≥ 0.30")
     b.metric("Matched team accuracy", "94.6%", help="3,000 matched outfield players")
-    c.metric("Automatic decision coverage", "1 / 301", help="One non-uncertain output, correctness unverified")
+    c.metric("Automatic decision coverage", "3 / 301", help="Three non-uncertain outputs; 300.jpg and 429.jpg are not trustworthy")
     st.subheader("Held-out test measurements")
     a, b, c = st.columns(3)
     a.metric("Player F1", "74.7%", help="129 held-out images, IoU ≥ 0.30")
     b.metric("Matched team accuracy", "94.0%", help="1,134 matched outfield players")
-    c.metric("Automatic decision coverage", "0 / 129", help="All held-out photos returned Uncertain")
+    c.metric("Automatic decision coverage", "1 / 129", help="164.jpg, correctly Onside; all other held-out photos returned Uncertain")
     st.caption("The selected pipeline was evaluated with frozen thresholds. Ball and actual offside accuracy require manual reference labels, which are still pending.")

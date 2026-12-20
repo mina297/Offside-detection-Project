@@ -678,6 +678,7 @@ def infer_attacking_team(players, direction, geometry, ball, image_width):
 
 FOOT_ERROR_TOLERANCE = 16 / PLAYER_IMAGE_HEIGHT
 MIN_DEFENDERS = 2
+MIN_TEAM_PLAYERS = 3        # a real attack shows several players of both teams
 HALFWAY_MAX_ANGLE_ERROR = 8
 
 
@@ -711,8 +712,8 @@ def decide_offside(players, attacking_team, direction, ball, goalkeeper, geometr
     if attacking_team not in TEAM_NAMES[:2] or direction not in ("left", "right"):
         decision["reason"] = "Attacking team or direction unresolved"
         return decision
-    if ball is None or goalkeeper is None or geometry is None:
-        decision["reason"] = "Ball, goalkeeper or pitch geometry unresolved"
+    if ball is None or geometry is None:
+        decision["reason"] = "Ball or pitch geometry unresolved"
         return decision
     sign = 1 if direction == "right" else -1
     defending_team = TEAM_NAMES[1] if attacking_team == TEAM_NAMES[0] else TEAM_NAMES[0]
@@ -722,7 +723,12 @@ def decide_offside(players, attacking_team, direction, ball, goalkeeper, geometr
     if passer is not None:
         attackers.pop(passer)
     defenders = [p["foot"] for p in players if p["team"] == defending_team]
-    defenders.append(goalkeeper)
+    if goalkeeper is not None:
+        defenders.append(goalkeeper)
+    team_sizes = [sum(p["team"] == team for p in players) for team in TEAM_NAMES[:2]]
+    if min(team_sizes) < MIN_TEAM_PLAYERS:
+        decision["reason"] = "Team colours not separated reliably (fewer than 3 players in a team)"
+        return decision
     if not attackers or len(defenders) < MIN_DEFENDERS:
         decision["reason"] = "Insufficient identified players"
         return decision
@@ -732,7 +738,9 @@ def decide_offside(players, attacking_team, direction, ball, goalkeeper, geometr
         decision["reason"] = "Ground position too close to the vanishing point"
         return decision
     opponents = sorted(zip(defender_coordinates, defenders), key=lambda pair: sign*pair[0], reverse=True)
-    defender_q, defender_point = opponents[1]
+    # Without a detected goalkeeper, assume he is the last opponent (behind his defenders), so the
+    # deepest outfield defender is the second-last opponent.
+    defender_q, defender_point = opponents[1] if goalkeeper is not None else opponents[0]
     reference_q, reference_point = (ball_q, ball) if sign*ball_q > sign*defender_q else (defender_q, defender_point)
     tolerance = projected_tolerance(reference_point, geometry, image_shape[0])
     if tolerance is None:
@@ -756,11 +764,11 @@ def decide_offside(players, attacking_team, direction, ball, goalkeeper, geometr
     # Unidentified candidates could be additional opponents. The selected goalkeeper is already included.
     possible_defenders = list(defender_coordinates)
     for player in players:
-        if player["team"] == "Other" and tuple(player["foot"]) != tuple(goalkeeper):
+        if player["team"] == "Other" and (goalkeeper is None or tuple(player["foot"]) != tuple(goalkeeper)):
             q = pitch_coordinate(player["foot"], geometry)
             if q is not None:
                 possible_defenders.append(q)
-    possible_second = sorted(possible_defenders, key=lambda q: sign*q, reverse=True)[1]
+    possible_second = sorted(possible_defenders, key=lambda q: sign*q, reverse=True)[1 if goalkeeper is not None else 0]
     conservative_reference = max(sign*reference_q, sign*possible_second)
     for attacker in attackers:
         q = pitch_coordinate(attacker["foot"], geometry)
@@ -821,6 +829,12 @@ def analyze_offside(image_bgr, attacking_team=None, direction=None, ball_point=N
             keeper_index = min(inside, key=lambda i: np.linalg.norm(np.array(players[i]["foot"])-goalkeeper))
     if keeper_index is not None:
         players[keeper_index] = {**players[keeper_index], "team": "GK", "foot": goalkeeper}
+    if attacking_team is None and ball is not None:
+        # The player with the ball at his feet is playing it, so his team is attacking.
+        outfield = [p for p in players if p["team"] in TEAM_NAMES[:2]]
+        passer = find_passer(outfield, ball)
+        if passer is not None:
+            attacking_team = outfield[passer]["team"]
     if attacking_team is None and detected_goal is not None:
         attacking_team = infer_attacking_team(players, direction, geometry, ball, image_bgr.shape[1])
     half_assumption = detected_goal is not None if opponents_half_confirmed is None else opponents_half_confirmed

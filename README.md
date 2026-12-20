@@ -110,12 +110,12 @@ The algorithms and thresholds were selected on 301 development images and frozen
 | Player detection F1 (IoU ≥ 0.50) | 68.9% | 63.6% |
 | Team classification accuracy among matched outfield players | 94.6% | **94.0%** |
 | End-to-end correct outfield detection and grouping | 74.3% | **66.8%** |
-| Automatic offside decision coverage | 1/301 | **0/129** |
+| Automatic offside decision coverage | 3/301 | **1/129** |
 
 The held-out evaluation matched 1,156 of 1,715 annotated players at IoU ≥ 0.30, with 224 unmatched detections and 559 missed annotations. Matched outfield accuracy represents 1,066 of 1,134 matched outfield players. End-to-end accuracy includes missed player detections.
 
 > [!IMPORTANT]
-> All 129 held-out photos returned **Uncertain** in automatic mode. Ball and goalkeeper detection remain the main bottlenecks. Ball localization accuracy and final offside classification accuracy require human reference labels and are unavailable. Manual calibration allows the reference geometry to be explored when automatic evidence is unresolved.
+> 128 of 129 held-out photos returned **Uncertain** in automatic mode; the one automatic decision (164.jpg, Onside) is correct. Ball and goalkeeper detection remain the main bottlenecks. Ball localization accuracy and final offside classification accuracy require human reference labels and are unavailable. Manual calibration allows the reference geometry to be explored when automatic evidence is unresolved.
 
 Ten controlled checks of the offside rule and projective geometry passed. Full experiments, diagnostic counts and confusion matrices are documented in the [notebook](Offside_Detection.ipynb) and [technical report](Documents/Offside%20Detection%20-%20PDF%20Documentation.pdf).
 

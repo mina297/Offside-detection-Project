@@ -8,7 +8,7 @@
 
 My project estimates potential football offside positions from a match photograph using classical image processing. I first isolate the pitch using adaptive HSV thresholding and morphology. I find player candidates using connected components and shape descriptors, then group their jerseys into two teams using HSV histograms and K-means. The pipeline searches for the ball, pitch lines, goal and goalkeeper. Perspective geometry projects player ground positions onto a common coordinate so the ball and second-last opponent can define the offside reference. The Streamlit demo displays the processing stages and permits manual calibration when a required estimate is unresolved.
 
-I used 301 images for development and 129 separate held-out images for testing. Player detection achieved 74.7% F1 on the held-out set, and team classification achieved 94.0% accuracy among matched outfield players. Automatic offside coverage was 0% on the held-out photos because the required detections were often missing or ambiguous. The system reports Uncertain in these cases. Manual offside reference labels still need to be supplied before offside accuracy can be calculated.
+I used 301 images for development and 129 separate held-out images for testing. Player detection achieved 74.7% F1 on the held-out set, and team classification achieved 94.0% accuracy among matched outfield players. Automatic offside coverage was 1 of 129 held-out photos (164.jpg, correctly Onside) because the required detections were often missing or ambiguous. The system reports Uncertain in these cases. Manual offside reference labels still need to be supplied before offside accuracy can be calculated.
 
 ## 2. Questions and answers
 
@@ -81,7 +81,7 @@ The reference requires the ball, at least two opponents including the keeper, va
 | Player F1 at IoU 0.50 | 68.9% | 63.6% |
 | Matched outfield team accuracy | 94.6% | 94.0% |
 | Correct detection and grouping of all annotated outfield players | 74.3% | 66.8% |
-| Automatic decision coverage | 1/301 | 0/129 |
+| Automatic decision coverage | 3/301 | 1/129 |
 
 On test, I matched 1,156 of 1,715 annotated players at IoU 0.30, with 224 unmatched candidates and 559 missed annotations. Team accuracy is conditional on matched outfield detections (1,066/1,134). Final ball and offside accuracy are unavailable because the ground-truth file contains no manual ball or offside labels. The 10 controlled geometric rule checks passed, but these checks do not measure real-image accuracy.
 
@@ -106,7 +106,7 @@ Every stage works and is measured separately:
 
 The final decision needs all of these at once, plus the ball, the goalkeeper and a reliable vanishing point. Ball detection succeeded on only 40 of 129 test photos and the goalkeeper on 4, so the chain rarely completes. I chose to answer Uncertain rather than guess. A system that says "offside" from missing evidence would be worse than one that admits it cannot decide. With manual calibration of the missing inputs, the same rule gives a decision (for example, Onside on 191.jpg).
 
-### Q18. The one automatic development decision (300.jpg) says Onside. Is it right?
+### Q18. Two automatic development decisions (300.jpg, 429.jpg) say Onside. Are they right?
 
 Not reliably. When I inspected it:
 
