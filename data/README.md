@@ -14,9 +14,8 @@ and the system decides whether an attacker is in a potential offside position.
 | `annotations/ground_truth.csv` | Offside ground truth, filled in manually (see below). Evaluation only. |
 | `prepare_dataset.py` | Rebuilds `train/`, `test/` and the annotation files from the original download. |
 | `raw/` | Downloaded zip and extracted original files. |
-| `videos/` + `video_sources.csv` | Earlier video clips. No longer the main dataset; kept as an extra source of photos. |
 
-Images and videos are **not committed to Git** (see `.gitignore`). To rebuild the image dataset:
+Images are **not committed to Git** (see `.gitignore`). To rebuild the image dataset:
 
 ```bash
 python data/prepare_dataset.py
@@ -78,9 +77,3 @@ The held-out player/team evaluation has been completed. The ball and offside ref
 | `expected_result` | `Potential Offside`, `Onside` or `Uncertain` |
 | `offside_players` | Indexes of offside attackers in the `attacking_team` list, separated by `;` |
 | `notes` | Anything unusual (occlusion, ball not visible, etc.) |
-
-## Earlier video clips (`videos/`)
-
-20 short clips (Alfheim dataset, Mixkit, Wikimedia Commons) collected before the project moved to photos.
-Sources, licences and download links are in `video_sources.csv`. They can be used to extract extra
-photos from a different camera setup (fixed wide stadium camera).
