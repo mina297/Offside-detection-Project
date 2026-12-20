@@ -2,6 +2,8 @@
 
 **Image Processing Course · Fall 2026 · Project 94 · Team 55**
 
+**Live application:** [Offside Detection on Streamlit Community Cloud](https://offside-detection-project.streamlit.app/)
+
 ![Status](https://img.shields.io/badge/Status-Prototype-green)
 ![Methodology](https://img.shields.io/badge/Methodology-CRISP--DM-blue)
 ![Approach](https://img.shields.io/badge/Approach-Classical%20Image%20Processing-green)
@@ -45,8 +47,8 @@ flowchart TD
 | 2. Data Understanding | Research datasets, inspect images and annotations, assess suitability. | Completed |
 | 3. Data Preparation | Select, deduplicate and split data. | Completed; manual offside labels pending |
 | 4. Modeling | Implement classical image processing, clustering and offside position logic. | Implemented |
-| 5. Evaluation | Test individual stages, evaluate predictions and analyze errors. | Development diagnostics completed; held-out evaluation pending |
-| 6. Deployment | Deliver a runnable local prototype, documentation and presentation. | Streamlit demo implemented |
+| 5. Evaluation | Test individual stages, evaluate predictions and analyze errors. | Held-out player/team evaluation completed; manual ball/offside labels pending |
+| 6. Deployment | Deliver a runnable prototype, documentation and presentation. | Streamlit demo deployed publicly |
 
 ## Technical Approach
 
@@ -136,11 +138,11 @@ python -m streamlit run streamlit_app.py
 
 Open the local URL shown in the terminal. Choose a development example or upload a football photograph. The Results, Processing stages, Calibration, and Technical details tabs display the estimated offside decision and supporting image processing outputs. In Manual calibration mode, select the attacking team and direction, then click the ball ground point, goalkeeper feet and two goal-parallel lines when those estimates are unresolved. The example calibration from notebook section 4.8 can be loaded for `191.jpg`.
 
-The notebook and the application share the detector in `offside_pipeline.py`. On the 301 development photographs, the player detector achieved 80.9% F1 at IoU ≥ 0.30, and matched outfield team accuracy was 94.6%. The integrated automatic pipeline produced one non-uncertain result. The accuracy of that result is unverified, and the final test set is still reserved for held-out evaluation after manual annotation.
+The notebook and the application share the detector in `offside_pipeline.py`. On the 301 development photographs, the player detector achieved 80.9% F1 at IoU ≥ 0.30, and matched outfield team accuracy was 94.6%. The selected pipeline was subsequently evaluated on the 129 held-out photos without adjusting its thresholds.
 
 ### Streamlit Community Cloud
 
-The app can use the repository `mina297/Offside-detection-Project`, branch `main`, and entrypoint `streamlit_app.py`. Select Python 3.14 in Advanced settings to match the development environment. The requirements file installs headless OpenCV on Linux and desktop OpenCV on other systems. The hosted app accepts user-uploaded photographs without requiring the local dataset. The development examples remain local because the broadcast dataset licence restricts redistribution.
+The app is publicly deployed at [offside-detection-project.streamlit.app](https://offside-detection-project.streamlit.app/). Its GitHub repository is `mina297/Offside-detection-Project`, branch `main`, and entrypoint `streamlit_app.py`. The requirements file installs headless OpenCV on Linux and desktop OpenCV on other systems. The hosted app accepts user-uploaded photographs without requiring the local dataset. The development examples remain local because the broadcast dataset licence restricts redistribution.
 
 ## Tools
 
@@ -153,11 +155,30 @@ The app can use the repository `mina297/Offside-detection-Project`, branch `main
 | Jupyter Notebook | Experiments and documentation |
 | Streamlit | Local interactive demonstration |
 
-## Evaluation Plan
+## Held-out Evaluation
 
-The project will evaluate player and ball detection, team classification, and final offside position predictions against reference annotations. Testing should include onside, offside, near-level and uncertain situations, as well as relevant variations in image quality.
+| Metric | Development (301 images) | Held-out test (129 images) |
+| --- | ---: | ---: |
+| Player detection precision (IoU ≥ 0.30) | 86.5% | 83.8% |
+| Player detection recall (IoU ≥ 0.30) | 76.0% | 67.4% |
+| Player detection F1 (IoU ≥ 0.30) | 80.9% | 74.7% |
+| Matched outfield team accuracy | 94.6% | 94.0% |
+| End-to-end outfield detection and grouping | 74.3% | 66.8% |
+| Automatic offside decision coverage | 1/301 | 0/129 |
 
-Development measurements are documented in the notebook. The held-out test set remains reserved for final evaluation after manual annotation.
+All 129 test photos returned Uncertain with automatic inference. The available keypoints allow player and team evaluation. Ball and final offside accuracy remain unavailable until manual reference labels are supplied.
+
+Start the local annotation tool to enter the missing labels without seeing model predictions:
+
+```bash
+python -m streamlit run data/annotate_ground_truth.py --server.port 8502
+```
+
+The evaluation notebook saves frozen predictions to `outputs/held_out_test_predictions.csv`. Compare those predictions with newly added labels by running:
+
+```bash
+python data/evaluate_manual_labels.py
+```
 
 ## Project Information
 

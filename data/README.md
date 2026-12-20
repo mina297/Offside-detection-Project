@@ -66,6 +66,8 @@ Known limitation: different groups can still come from the same match (same kits
 
 ## Ground truth to annotate (`annotations/ground_truth.csv`)
 
+The held-out player/team evaluation has been completed. The ball and offside reference fields still need independent manual labels. Open the local labeling interface with `python -m streamlit run data/annotate_ground_truth.py --server.port 8502`. It displays the existing team keypoints but keeps model predictions hidden to avoid influencing annotations. After labeling, run `python data/evaluate_manual_labels.py` from the project root to compare the labels against the frozen held-out prediction CSV in `outputs/`.
+
 | Column | Meaning |
 | --- | --- |
 | `image_id` | File name, e.g. `305.jpg` |
