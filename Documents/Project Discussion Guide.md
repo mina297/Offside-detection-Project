@@ -142,9 +142,3 @@ Run locally from the project root:
 ```powershell
 .venv\Scripts\python.exe -m streamlit run streamlit_app.py
 ```
-
-To label the missing reference data independently, use the local annotation tool:
-
-```powershell
-.venv\Scripts\python.exe -m streamlit run data/annotate_ground_truth.py --server.port 8502
-```

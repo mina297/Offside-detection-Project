@@ -46,6 +46,8 @@ RANDOM_SEED = 42
 
 def download_and_extract():
     os.makedirs(RAW_DIR, exist_ok=True)
+    if os.path.exists(EXTRACT_DIR):              # already extracted: nothing to download
+        return
     if not os.path.exists(ZIP_PATH):
         print("Downloading dataset (about 220 MB)...")
         request = urllib.request.Request(ZIP_URL, headers={"User-Agent": "Mozilla/5.0"})

@@ -171,15 +171,6 @@ Open `http://localhost:8501` in your browser. The application accepts uploaded p
 
 Open `Offside_Detection.ipynb` in VS Code or Jupyter and run the notebook to reproduce the documented experiments. Broadcast images and raw annotations are excluded from Git because of redistribution restrictions.
 
-The local annotation interface allows independent human ball and offside labels to be saved without showing the model's predictions.
-
-```powershell
-.\.venv\Scripts\python.exe -m streamlit run data/annotate_ground_truth.py --server.port 8502
-.\.venv\Scripts\python.exe data/evaluate_manual_labels.py
-```
-
-The second command evaluates human labels against the frozen predictions saved by the held-out evaluation cell.
-
 ## Repository structure
 
 ```text
@@ -192,9 +183,7 @@ Offside-detection-Project/
 │   └── offside-rule.png        # Original schematic illustration
 ├── data/
 │   ├── prepare_dataset.py      # Reproduce the dataset split
-│   ├── annotate_ground_truth.py
-│   ├── evaluate_manual_labels.py
-│   ├── annotations/            # Evaluation references
+│   ├── annotations/            # Player keypoints and the train/test split (evaluation only)
 │   └── README.md               # Dataset details
 ├── Documents/                  # Report, presentation and discussion guide
 ├── requirements.txt

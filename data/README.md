@@ -11,9 +11,8 @@ and the system decides whether an attacker is in a potential offside position.
 | `test/` | **Held-out test set** (129 images). Never used to tune parameters; used only for the final evaluation. |
 | `annotations/player_keypoints.json` | Player annotations from the original dataset (see below). Evaluation only. |
 | `annotations/split.csv` | Which split each image belongs to, and its similarity group. |
-| `annotations/ground_truth.csv` | Offside ground truth, filled in manually (see below). Evaluation only. |
 | `prepare_dataset.py` | Rebuilds `train/`, `test/` and the annotation files from the original download. |
-| `raw/` | Downloaded zip and extracted original files. |
+| `raw/offside_dataset/` | The original dataset, extracted. `prepare_dataset.py` downloads it if missing. |
 
 Images are **not committed to Git** (see `.gitignore`). To rebuild the image dataset:
 
@@ -46,7 +45,7 @@ here for non-commercial academic research only.
 
   The feet (4 and 5) give each player's position on the ground, which is what the offside check needs.
 - **Not included**: which team is attacking, the ball position, and offside/onside labels.
-  These are added manually in `annotations/ground_truth.csv`.
+  This is why offside accuracy cannot be measured yet (future work: label the test photos).
 
 ## How the split was made (`prepare_dataset.py`)
 
@@ -62,18 +61,3 @@ Result: 430 images in 287 groups. Train has 301 images (1,830 Team1 + 1,988 Team
 test has 129 images (770 Team1 + 827 Team2 players, 118 goalkeepers).
 
 Known limitation: different groups can still come from the same match (same kits and stadium).
-
-## Ground truth to annotate (`annotations/ground_truth.csv`)
-
-The held-out player/team evaluation has been completed. The ball and offside reference fields still need independent manual labels. Open the local labeling interface with `python -m streamlit run data/annotate_ground_truth.py --server.port 8502`. It displays the existing team keypoints but keeps model predictions hidden to avoid influencing annotations. After labeling, run `python data/evaluate_manual_labels.py` from the project root to compare the labels against the frozen held-out prediction CSV in `outputs/`.
-
-| Column | Meaning |
-| --- | --- |
-| `image_id` | File name, e.g. `305.jpg` |
-| `split` | `train` or `test` |
-| `attacking_team` | `Team1` or `Team2` (as in `player_keypoints.json`) |
-| `attacking_direction` | `left` or `right`: side of the image where the attacked goal is |
-| `ball_x`, `ball_y` | Ball position in pixels (empty if not visible) |
-| `expected_result` | `Potential Offside`, `Onside` or `Uncertain` |
-| `offside_players` | Indexes of offside attackers in the `attacking_team` list, separated by `;` |
-| `notes` | Anything unusual (occlusion, ball not visible, etc.) |
