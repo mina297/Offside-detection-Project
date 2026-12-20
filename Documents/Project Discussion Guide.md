@@ -14,7 +14,7 @@ I used 301 images for development and 129 separate held-out images for testing. 
 
 ### Q1. What is the offside rule you implemented?
 
-At the instant a teammate plays the ball, an attacker in the opponents' half can occupy an offside position if they are closer to the goal line than both the ball and the second-last opponent. The goalkeeper counts as an opponent. The reference is the more goalward of the ball and the second-last opponent. The system estimates a potential position. A real offence also depends on involvement in active play.
+At the instant a teammate plays the ball, an attacker in the opponents' half can occupy an offside position if they are closer to the goal line than both the ball and the second-last opponent. The goalkeeper counts as an opponent. The reference is the more goalward of the ball and the second-last opponent. The teammate who plays the ball (the passer) is not judged, so the attacker nearest the ball is excluded. The system estimates a potential position. A real offence also depends on involvement in active play.
 
 ### Q2. Why did you choose still images?
 
@@ -93,6 +93,41 @@ From 482 original images, exclude 30 skipped annotations and 22 exact duplicates
 
 Goalkeeper player-detection recall was 22/118 (18.6%) on test. The automatic goal/keeper and ball estimates are bottlenecks. Improve separation of overlapping players and grass-coloured jerseys, identification of actual goal-parallel lines, and discrimination between balls and white boots. Manually annotate the missing test references to quantify correctness, and improve methods on development data before collecting a new independent evaluation set.
 
+## 2b. Hard questions to expect
+
+### Q17. Automatic mode says Uncertain on almost every photo. What does the project actually achieve?
+
+Every stage works and is measured separately:
+
+- pitch segmentation keeps 99.9% of annotated feet inside the mask;
+- player detection reaches 74.7% F1 on the test set;
+- team classification is 94.0% accurate on matched players;
+- the rule itself passes 10 controlled checks.
+
+The final decision needs all of these at once, plus the ball, the goalkeeper and a reliable vanishing point. Ball detection succeeded on only 40 of 129 test photos and the goalkeeper on 4, so the chain rarely completes. I chose to answer Uncertain rather than guess. A system that says "offside" from missing evidence would be worse than one that admits it cannot decide. With manual calibration of the missing inputs, the same rule gives a decision (for example, Onside on 191.jpg).
+
+### Q18. The one automatic development decision (300.jpg) says Onside. Is it right?
+
+Not reliably. When I inspected it:
+
+- the selected "ball" is a white object near the goal post;
+- the referee is grouped with a team;
+- the reference line is not parallel to the goal line.
+
+It shows why the evidence checks exist, and why coverage must be reported together with correctness.
+
+### Q19. Why is the player who plays the ball excluded?
+
+Law 11 is judged at the moment a teammate plays the ball. The passer is the one playing it, so he cannot be in an offside position relative to his own pass. He also stands at the ball, which is often the reference, so including him would always land inside the tolerance band. The attacker whose feet are nearest the ball (within 0.75 of his box height) is treated as the passer.
+
+### Q20. Why not use deep learning (YOLO, pose estimation)?
+
+The course project requires classical image processing: colour spaces, morphology, connected components, shape descriptors, edges, Hough lines and clustering. Every threshold here can be explained and traced in the notebook experiments. Deep detectors would improve player and ball recall, which are exactly the bottlenecks, and are the natural next step outside this course.
+
+### Q21. Is "offside position" the same as an offside offence?
+
+No. A position is only an offence if the player then becomes involved in active play: interfering with play or an opponent, or gaining an advantage. There is also no offence when the ball comes directly from a goal kick, throw-in or corner. One photo cannot show any of this, so the output is a potential offside position.
+
 ## 3. Demonstration order
 
 1. Open the public Streamlit app. Explain that the hosted version accepts uploaded photos.
@@ -100,7 +135,7 @@ Goalkeeper player-detection recall was 22/118 (18.6%) on test. The automatic goa
 3. Show the original automatic result and explain the unresolved evidence panel.
 4. Open **Processing stages** and demonstrate HSV masking, morphological processing, player boxes, jersey classification, ball candidates and Hough segments.
 5. Choose **Manual calibration** and **Load notebook calibration** for the local example. Explain that these are disclosed manual inputs. Show the ball, keeper and two goal-parallel lines, then the magenta reference line.
-6. Explain the Uncertain result and show the held-out metrics. Be prepared to distinguish candidate availability, coverage and accuracy.
+6. Explain the **Onside** result: the ball is the reference, the passer is excluded, and the other Everton attacker is behind the magenta line. Then show the held-out metrics and explain why automatic mode returns Uncertain. Be prepared to distinguish candidate availability, coverage and accuracy.
 
 Run locally from the project root:
 

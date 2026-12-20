@@ -681,6 +681,19 @@ MIN_DEFENDERS = 2
 HALFWAY_MAX_ANGLE_ERROR = 8
 
 
+PASSER_MAX_DISTANCE = 0.75     # ball-to-foot distance, in player box heights
+
+
+def find_passer(attackers, ball):
+    """Index of the attacker whose feet are nearest the ball, if close enough to be playing it."""
+    if not attackers or ball is None:
+        return None
+    distances = [np.linalg.norm(np.asarray(p["foot"]) - ball) / max(1, p["box"][3] - p["box"][1])
+                 for p in attackers]
+    best = int(np.argmin(distances))
+    return best if distances[best] <= PASSER_MAX_DISTANCE else None
+
+
 def projected_tolerance(point, geometry, image_height):
     # A horizontal pixel perturbation at the reference is transformed by the projection.
     delta = FOOT_ERROR_TOLERANCE * image_height
@@ -704,6 +717,10 @@ def decide_offside(players, attacking_team, direction, ball, goalkeeper, geometr
     sign = 1 if direction == "right" else -1
     defending_team = TEAM_NAMES[1] if attacking_team == TEAM_NAMES[0] else TEAM_NAMES[0]
     attackers = [p for p in players if p["team"] == attacking_team]
+    # The teammate playing the ball (the passer) is not judged by Law 11: drop the attacker at the ball.
+    passer = find_passer(attackers, ball)
+    if passer is not None:
+        attackers.pop(passer)
     defenders = [p["foot"] for p in players if p["team"] == defending_team]
     defenders.append(goalkeeper)
     if not attackers or len(defenders) < MIN_DEFENDERS:
