@@ -27,10 +27,10 @@ CALIBRATION_TARGETS = {
     "Goal mouth (post bases)": ("goal", 2, (0, 255, 150)),
     "Halfway line": ("halfway", 2, (255, 255, 255)),
 }
-STATUS_COLORS = {
-    "Potential Offside": ("#9C251B", "#FFF1EE"),
-    "Onside": ("#176341", "#E7F5EA"),
-    "Uncertain": ("#86530B", "#FFF5D9"),
+STATUS_STYLES = {   # text colour, background, icon, one-line meaning
+    "Potential Offside": ("#9C2A20", "#FDEDEB", "🚩", "An attacker is beyond the offside line at the moment of the pass."),
+    "Onside": ("#17603F", "#E6F4EC", "✅", "Every judged attacker is behind or level with the offside line."),
+    "Uncertain": ("#8A5A06", "#FDF4DE", "⚠️", "Evidence is missing or a player is too close to the line to call."),
 }
 
 st.set_page_config(page_title="Offside Detection | MIU", page_icon="⚽", layout="wide")
@@ -289,15 +289,25 @@ def show_stages(contents, image, result):
             st.warning("Pitch geometry unresolved. Select two goal-parallel pitch lines in Calibration.")
 
 
+def show_verdict(result):
+    colour, background, icon, meaning = STATUS_STYLES[result["status"]]
+    st.markdown(f'''<div class="verdict" style="background:{background};color:{colour}">
+        <div class="verdict-icon">{icon}</div>
+        <div><div class="verdict-label">Decision</div><div class="verdict-title">{result["status"]}</div>
+        <div class="verdict-text">{meaning}<br><span>{result["reason"]}</span></div></div></div>''',
+                unsafe_allow_html=True)
+
+
 def show_result_details(result):
-    st.subheader("Analysis evidence")
-    for label, found in evidence_rows(result):
-        state = "Available" if found else "Unresolved"
-        st.write(f"{'✅' if found else '○'} **{label}** — {state}")
-    st.divider()
-    st.write(f"**Attacking team** — {result['attacking_team'] or 'Unresolved'}")
-    st.write(f"**Direction** — {(result['direction'] or 'Unresolved').title()}")
-    st.write(f"**Reference** — {result.get('reference_source', 'Unresolved').title()}")
+    st.markdown('<div class="panel-title">Evidence found in the photo</div>', unsafe_allow_html=True)
+    chips = "".join(f'<div class="chip {"ok" if found else "missing"}">{"●" if found else "○"} {label}'
+                    f'<span>{"found" if found else "missing"}</span></div>' for label, found in evidence_rows(result))
+    st.markdown(f'<div class="chips">{chips}</div>', unsafe_allow_html=True)
+    facts = [("Attacking team", result["attacking_team"] or "Unresolved"),
+             ("Direction of attack", (result["direction"] or "Unresolved").title()),
+             ("Offside line through", result.get("reference_source", "Unresolved").title())]
+    st.markdown("".join(f'<div class="fact"><span>{name}</span><strong>{value}</strong></div>' for name, value in facts),
+                unsafe_allow_html=True)
     if result["opponents_half_assumed"]:
         st.caption("The opponents' half is assumed or was manually confirmed.")
     if result["manual_inputs"]:
@@ -306,21 +316,66 @@ def show_result_details(result):
 
 st.markdown("""
 <style>
- .block-container {padding-top: 4.5rem; padding-bottom: 3rem; max-width: 1440px;}
- [data-testid="stSidebar"] {border-right: 1px solid #d7e4db;}
- .hero {background: #123e32; color: #ffffff; border-radius: 16px; padding: 23px 30px; margin-bottom: 20px; border-left: 6px solid #91d3a6;}
- .hero .eyebrow {color: #b7e0c6; font-size: .76rem; font-weight: 650; letter-spacing: .13em; text-transform: uppercase; margin: 0 0 6px;}
- .hero h1 {color: white; font-size: 2.5rem; line-height: 1.05; margin: 0 0 10px; padding: 0;}
- .hero p {color: #d7eddf; font-size: 1.03rem; margin: 0;}
- [data-testid="stMetric"] {background: #fff; border: 1px solid #dce8df; border-radius: 12px; padding: 14px 16px;}
- [data-testid="stMetricValue"] {font-weight: 650; color: #164c38;}
- .status-block {padding: 13px 18px; border-radius: 10px; margin: 12px 0 16px; border-left: 5px solid;}
- .status-block strong {display: block; font-size: 1.33rem; margin: 0 0 4px;}
- .status-block span {font-size: .9rem;}
- .stage-hint {color:#64776c;font-size:.86rem;}
+ .block-container {padding-top: 4.6rem; padding-bottom: 3rem; max-width: 1400px;}
+ [data-testid="stSidebar"] {background: #0E2A20;}
+ [data-testid="stSidebar"] * {color: #E4F1E9;}
+ [data-testid="stSidebar"] [data-baseweb="select"] *, [data-testid="stSidebar"] input {color: #15291F;}
+ [data-testid="stSidebar"] hr {border-color: #24493A;}
+ [data-testid="stSidebar"] button {background: #17603F; border: 1px solid #2C8A5C;}
+ [data-testid="stSidebar"] button:hover {background: #1E7A50; border-color: #A8DDBD;}
+ [data-testid="stSidebar"] button p {color: #FFFFFF; font-weight: 600;}
+ .hero {position: relative; overflow: hidden; border-radius: 20px; padding: 30px 34px; margin-bottom: 22px; color: #fff;
+        background: linear-gradient(120deg, #0E2A20 0%, #17603F 62%, #2C8A5C 100%);
+        box-shadow: 0 10px 30px rgba(14, 42, 32, .18);}
+ .hero:before {content: ""; position: absolute; right: -70px; top: -70px; width: 280px; height: 280px;
+        border: 3px solid rgba(255,255,255,.16); border-radius: 50%;}
+ .hero:after {content: ""; position: absolute; right: 70px; top: 0; bottom: 0; width: 3px; background: rgba(255,255,255,.14);}
+ .hero .eyebrow {color: #A8DDBD; font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; margin: 0 0 8px;}
+ .hero h1 {color: #fff; font-size: 2.6rem; line-height: 1.05; margin: 0 0 10px; padding: 0;}
+ .hero p {color: #D8EEE1; font-size: 1.05rem; margin: 0; max-width: 720px;}
+ .tags {margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap;}
+ .tags span {background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22); color: #fff;
+        border-radius: 999px; padding: 4px 12px; font-size: .8rem; font-weight: 600;}
+ [data-testid="stMetric"] {background: #fff; border: 1px solid #DDE9E1; border-radius: 14px; padding: 14px 18px;
+        box-shadow: 0 2px 10px rgba(14, 42, 32, .05);}
+ [data-testid="stMetricLabel"] {color: #5E7268;}
+ [data-testid="stMetricValue"] {font-weight: 700; color: #17603F;}
+ .verdict {display: flex; gap: 18px; align-items: center; border-radius: 16px; padding: 18px 22px; margin: 6px 0 16px;
+        box-shadow: 0 2px 12px rgba(14, 42, 32, .06);}
+ .verdict-icon {font-size: 2.3rem; line-height: 1;}
+ .verdict-label {font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .75;}
+ .verdict-title {font-size: 1.7rem; font-weight: 800; line-height: 1.15;}
+ .verdict-text {font-size: .92rem; margin-top: 2px;}
+ .verdict-text span {opacity: .78; font-size: .85rem;}
+ .panel-title {font-weight: 700; color: #15291F; font-size: 1.02rem; margin: 4px 0 10px;}
+ .chips {display: flex; flex-direction: column; gap: 7px; margin-bottom: 16px;}
+ .chip {display: flex; justify-content: space-between; align-items: center; border-radius: 10px; padding: 8px 12px;
+        font-weight: 600; font-size: .9rem;}
+ .chip span {font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em;}
+ .chip.ok {background: #E6F4EC; color: #17603F;}
+ .chip.missing {background: #F2F4F3; color: #7B8B83;}
+ .fact {display: flex; justify-content: space-between; border-bottom: 1px solid #E3ECE6; padding: 8px 2px; font-size: .9rem;}
+ .fact span {color: #5E7268;}
+ .fact strong {color: #15291F;}
+ .steps {display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 8px;}
+ .step {background: #fff; border: 1px solid #DDE9E1; border-radius: 16px; padding: 20px;
+        box-shadow: 0 2px 10px rgba(14, 42, 32, .05);}
+ .step b {display: inline-flex; width: 30px; height: 30px; border-radius: 50%; background: #17603F; color: #fff;
+        align-items: center; justify-content: center; margin-bottom: 10px;}
+ .step h4 {margin: 0 0 6px; color: #15291F;}
+ .step p {margin: 0; color: #5E7268; font-size: .92rem;}
+ .flow {display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0 18px;}
+ .flow div {background: #fff; border: 1px solid #DDE9E1; border-radius: 12px; padding: 10px 14px; font-size: .86rem;}
+ .flow div strong {display: block; color: #17603F;}
+ .flow i {color: #9FB5A9; font-style: normal; font-weight: 700;}
+ .stTabs [data-baseweb="tab-list"] {gap: 6px;}
+ .stTabs [data-baseweb="tab"] {border-radius: 10px 10px 0 0; padding: 8px 18px; font-weight: 600;}
 </style>
-<div class="hero"><p class="eyebrow">MIU · Image Processing · Team 55</p><h1>Offside Detection</h1>
-<p>Classical football image analysis with interactive perspective calibration.</p></div>
+<div class="hero"><p class="eyebrow">MIU · Image Processing · Project 94 · Team 55</p><h1>⚽ Offside Detection</h1>
+<p>Upload a photo taken at the moment of a pass. Classical image processing finds the pitch, players, teams, ball and
+perspective, then applies IFAB Law 11.</p>
+<div class="tags"><span>HSV + morphology</span><span>Connected components</span><span>K-means teams</span>
+<span>Hough + vanishing point</span><span>No deep learning</span></div></div>
 """, unsafe_allow_html=True)
 
 
@@ -348,7 +403,11 @@ with st.sidebar:
     mode = st.radio("Analysis mode", ["Automatic", "Manual calibration"], key="analysis_mode")
 
 if contents is None:
-    st.info("Upload a football photograph or select a development example to begin.")
+    st.markdown("""<div class="steps">
+      <div class="step"><b>1</b><h4>Upload a photo</h4><p>A broadcast-style photo of the moment the ball is played.</p></div>
+      <div class="step"><b>2</b><h4>Automatic analysis</h4><p>Pitch, players, teams, ball and pitch lines are found step by step.</p></div>
+      <div class="step"><b>3</b><h4>Decision</h4><p>Offside, Onside or Uncertain. Missing evidence can be marked by hand in Calibration.</p></div>
+    </div>""", unsafe_allow_html=True)
     st.stop()
 
 image = decode_image(contents)
@@ -364,7 +423,7 @@ with st.sidebar:
         st.subheader("Manual controls")
         if example_path is not None and example_path.name == "191.jpg" and image.shape[:2] == (1080, 1920):
             st.button("Load notebook calibration", on_click=load_notebook_example, width="stretch",
-                      help="Loads the disclosed manual points used in notebook section 4.8.")
+                      help="Loads the disclosed manual points used in notebook section 7.4.")
         st.button("Reset calibration", on_click=reset_calibration, width="stretch")
         st.selectbox("Attacking team", ["Automatic", "Team A", "Team B"], key="attacking_team")
         st.selectbox("Direction of attack", ["Automatic", "Left", "Right"], key="direction")
@@ -394,9 +453,7 @@ overview, stages, calibration, details = st.tabs(["Results", "Processing stages"
 with overview:
     main, side = st.columns([3, 1], gap="large")
     with main:
-        foreground, background = STATUS_COLORS[result["status"]]
-        st.markdown(f'<div class="status-block" style="background:{background};color:{foreground};border-color:{foreground}">'
-                    f'<strong>{result["status"]}</strong><span>{result["reason"]}</span></div>', unsafe_allow_html=True)
+        show_verdict(result)
         annotated = pipeline.draw_offside_result(to_rgb(image), result)
         st.image(annotated, caption=f"{image_name} · Red: Team A · Blue: Team B · Yellow: Other/ball · Green: goalkeeper · Magenta: offside reference",
                  width="stretch")
@@ -418,6 +475,15 @@ with calibration:
         st.image(to_rgb(image), width="stretch", caption="Original photograph")
 
 with details:
+    st.subheader("How the pipeline works")
+    st.markdown("""<div class="flow">
+      <div><strong>1 · Pitch</strong>Adaptive HSV + morphology</div><i>→</i>
+      <div><strong>2 · Players</strong>N8 components + shape</div><i>→</i>
+      <div><strong>3 · Teams</strong>HSV histogram + K-means</div><i>→</i>
+      <div><strong>4 · Ball</strong>Compactness + grass</div><i>→</i>
+      <div><strong>5 · Geometry</strong>Canny + Hough + vanishing point</div><i>→</i>
+      <div><strong>6 · Law 11</strong>Ball vs second-last opponent</div>
+    </div>""", unsafe_allow_html=True)
     st.subheader("Detected player candidates")
     rows = [{"Candidate": index, "Team": player["team"], "Foot x": round(player["foot"][0]),
              "Foot y": round(player["foot"][1])} for index, player in enumerate(result["players"], 1)]
