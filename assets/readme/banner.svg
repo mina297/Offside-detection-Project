@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 500" role="img" aria-labelledby="t d">
+  <title id="t">Offside Detection</title>
+  <desc id="d">Football pitch in perspective with a magenta offside line through the second-last opponent and one attacker beyond it</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0A1F18"/><stop offset="1" stop-color="#123A2B"/></linearGradient>
+    <linearGradient id="fade" x1="540" x2="900" y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0C261C"/><stop offset="1" stop-color="#0C261C" stop-opacity="0"/></linearGradient>
+    <clipPath id="card"><rect width="1600" height="500" rx="24"/></clipPath>
+  </defs>
+  <style>
+    text { font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+    .line { stroke-dasharray: 433; animation: draw 1.6s cubic-bezier(.6,0,.2,1) .3s backwards; }
+    .ring { transform-origin: 1202.1px 275.4px; animation: ring 2.4s ease-out 1.9s 3; }
+    @keyframes draw { from { stroke-dashoffset: 433; } to { stroke-dashoffset: 0; } }
+    @keyframes ring { 0% { transform: scale(.7); opacity: 1; } 70%, 99% { transform: scale(1.5); opacity: 0; } 100% { transform: none; opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .line, .ring { animation: none; } }
+  </style>
+  <g clip-path="url(#card)">
+    <rect width="1600" height="500" fill="url(#bg)"/>
+    <polygon points="850.0,70.0 1370.0,70.0 1560.0,520.0 560.0,520.0" fill="#184E38"/>
+    <polygon points="850.0,70.0 915.0,70.0 685.0,520.0 560.0,520.0" fill="#1D5B41"/>
+    <polygon points="980.0,70.0 1045.0,70.0 935.0,520.0 810.0,520.0" fill="#1D5B41"/>
+    <polygon points="1110.0,70.0 1175.0,70.0 1185.0,520.0 1060.0,520.0" fill="#1D5B41"/>
+    <polygon points="1240.0,70.0 1305.0,70.0 1435.0,520.0 1310.0,520.0" fill="#1D5B41"/>
+    <g fill="none" stroke="#CFE8DA" stroke-width="3" stroke-linejoin="round" opacity=".85">
+    <polyline points="850.0,70.0 1370.0,70.0 1560.0,520.0 560.0,520.0" />
+    <polyline points="1392.3,122.8 1181.0,122.8 1188.7,371.7 1497.4,371.7" />
+    <polyline points="1413.8,173.7 1336.7,173.7 1368.8,283.6 1460.2,283.6" />
+    <polyline points="1185.5,270.7 1178.5,268.3 1171.9,265.8 1165.7,263.2 1159.9,260.5 1154.6,257.6 1149.7,254.6 1145.4,251.6 1141.5,248.4 1138.1,245.3 1135.3,242.0 1132.9,238.7 1131.1,235.5 1129.7,232.2 1128.9,228.9 1128.6,225.6 1128.8,222.3 1129.4,219.1 1130.6,215.9 1132.2,212.8 1134.3,209.8 1136.8,206.8 1139.7,204.0 1143.1,201.2 1146.9,198.5 1151.0,195.9 1155.5,193.5 1160.3,191.2 1165.5,189.0 1171.0,186.9 1176.7,185.0 1182.8,183.2" />
+    </g>
+    <rect width="900" height="500" x="0" fill="url(#fade)"/>
+    <path d="M1426.1 202.9v-46L1444.5 192.5V246.5" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+    <line class="line" x1="1121.6" y1="70.0" x2="1083.9" y2="501.3" stroke="#FF5CE1" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="918.1" cy="129.2" rx="12.1" ry="5.2" fill="#06150F" opacity=".5"/><circle cx="918.1" cy="123.5" r="10.5" fill="#F26B5B" stroke="#fff" stroke-width="2.5"/>
+    <ellipse cx="918.8" cy="319.0" rx="14.7" ry="6.4" fill="#06150F" opacity=".5"/><circle cx="918.8" cy="312.0" r="12.7" fill="#62B2F7" stroke="#fff" stroke-width="2.5"/>
+    <ellipse cx="1027.2" cy="104.8" rx="11.7" ry="5.1" fill="#06150F" opacity=".5"/><circle cx="1027.2" cy="99.2" r="10.2" fill="#62B2F7" stroke="#fff" stroke-width="2.5"/>
+    <ellipse cx="1114.1" cy="160.8" rx="12.5" ry="5.4" fill="#06150F" opacity=".5"/><circle cx="1114.1" cy="154.8" r="10.9" fill="#62B2F7" stroke="#fff" stroke-width="2.5"/>
+    <ellipse cx="1025.8" cy="224.4" rx="13.4" ry="5.8" fill="#06150F" opacity=".5"/><circle cx="1025.8" cy="218.0" r="11.6" fill="#F26B5B" stroke="#fff" stroke-width="2.5"/>
+    <ellipse cx="1202.1" cy="282.2" rx="14.2" ry="6.2" fill="#06150F" opacity=".5"/><circle cx="1202.1" cy="275.4" r="12.3" fill="#F26B5B" stroke="#fff" stroke-width="2.5"/>
+    <ellipse cx="1387.3" cy="224.4" rx="13.4" ry="5.8" fill="#06150F" opacity=".5"/><circle cx="1387.3" cy="218.0" r="11.6" fill="#4FDB90" stroke="#fff" stroke-width="2.5"/>
+    <ellipse cx="968.5" cy="236.3" rx="6.8" ry="2.9" fill="#06150F" opacity=".5"/><circle cx="968.5" cy="233.0" r="5.9" fill="#fff" stroke="#fff" stroke-width="2.5"/>
+    <circle class="ring" cx="1202.1" cy="275.4" r="24" fill="none" stroke="#FF9BEC" stroke-width="3.5"/>
+    <text x="72" y="206" font-size="92" font-weight="800" fill="#fff" letter-spacing="-2">Offside</text>
+    <text x="72" y="300" font-size="92" font-weight="800" fill="#fff" letter-spacing="-2">Detection</text>
+    <text x="76" y="360" font-size="29" fill="#CFE8DA">One photo. Classical computer vision.</text>
+    <text x="76" y="400" font-size="29" fill="#CFE8DA">Zero neural networks.</text>
+  </g>
+</svg>
